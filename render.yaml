@@ -1,0 +1,31 @@
+# Render Blueprint — one web service that serves both the API and the built React app.
+# Render dashboard → New → Blueprint → select this repository, then fill in MONGODB_URI
+# (e.g. a free MongoDB Atlas cluster) and the admin credentials when prompted.
+services:
+  - type: web
+    name: support-ticket-system
+    runtime: node
+    plan: free
+    # devDependencies (TypeScript, Vite) are needed to build even though NODE_ENV=production.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.2
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: '1'
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: ADMIN_NAME
+        value: Support Admin
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

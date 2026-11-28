@@ -1,0 +1,35 @@
+# Full stack locally:  docker compose up --build   →  http://localhost:5000
+# Seed demo data:      docker compose exec app node backend/dist/scripts/seed.js
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - '5000:5000'
+    environment:
+      # Compose is for local use, so NODE_ENV=development keeps cookies working over plain http.
+      NODE_ENV: development
+      PORT: 5000
+      MONGODB_URI: mongodb://mongo:27017/support_tickets
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-please-change-me-0123456789}
+      JWT_EXPIRES_IN: 1d
+      ADMIN_NAME: Support Admin
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@helpdesk.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+
+volumes:
+  mongo-data:
